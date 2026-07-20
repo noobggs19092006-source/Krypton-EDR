@@ -1,0 +1,50 @@
+query = { SOI ~ _ ~ select_stmt ~ _ ~ EOI }
+
+select_stmt = {
+    "SELECT" ~ _ ~ select_fields ~ _ ~
+    "FROM" ~ _ ~ table_name ~ _ ~
+    where_clause? ~ _ ~
+    limit_clause? ~ _ ~
+    offset_clause?
+}
+
+select_fields = { field ~ (_ ~ "," ~ _ ~ field)* }
+field = { @{ identifier ~ ("." ~ identifier)? } }
+
+table_name = { @{ identifier } }
+
+where_clause = { "WHERE" ~ _ ~ condition }
+
+condition = { comparison ~ (_ ~ ("AND" | "OR") ~ _ ~ comparison)* }
+
+comparison = {
+    identifier ~ _ ~ comparator ~ _ ~ value
+}
+
+comparator = { "=" | "!=" | ">" | "<" | ">=" | "<=" | "LIKE" | "NOT LIKE" | "IN" | "NOT IN" }
+
+value = {
+    string_literal |
+    number_literal |
+    boolean_literal |
+    "NOW()" |
+    interval_expr |
+    list_literal
+}
+
+interval_expr = { "INTERVAL" ~ _ ~ number_literal ~ _ ~ time_unit }
+time_unit = { "SECOND" | "MINUTE" | "HOUR" | "DAY" | "WEEK" | "MONTH" | "YEAR" }
+
+list_literal = { "(" ~ _ ~ string_literal ~ (_ ~ "," ~ _ ~ string_literal)* ~ _ ~ ")" }
+
+string_literal = { "\"" ~ (!"\"" ~ ANY)* ~ "\"" | "'" ~ (!"'" ~ ANY)* ~ "'" }
+number_literal = { @{ ("-"? ~ DIGIT+) ~ ("." ~ DIGIT+)? } }
+boolean_literal = { "TRUE" | "FALSE" | "true" | "false" }
+
+limit_clause = { "LIMIT" ~ _ ~ number_literal }
+offset_clause = { "OFFSET" ~ _ ~ number_literal }
+
+identifier = @{ ASCII_ALPHANUMERIC+ ~ ("_" ~ ASCII_ALPHANUMERIC+)* }
+
+_ = { WHITESPACE* }
+WHITESPACE = _{ " " | "\t" | "\n" | "\r" }

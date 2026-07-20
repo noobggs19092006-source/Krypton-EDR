@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 3.9%;
+    --foreground: 0 0% 93%;
+    --card: 0 0% 6.7%;
+    --card-foreground: 0 0% 93%;
+    --popover: 0 0% 6.7%;
+    --popover-foreground: 0 0% 93%;
+    --primary: 175 100% 50%;
+    --primary-foreground: 0 0% 3.9%;
+    --secondary: 0 0% 12%;
+    --secondary-foreground: 0 0% 93%;
+    --muted: 0 0% 14%;
+    --muted-foreground: 0 0% 50%;
+    --accent: 175 100% 50%;
+    --accent-foreground: 0 0% 3.9%;
+    --destructive: 350 100% 60%;
+    --destructive-foreground: 0 0% 93%;
+    --border: 0 0% 16%;
+    --input: 0 0% 16%;
+    --ring: 175 100% 50%;
+    --radius: 0.625rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0a0a0a;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a2a2a;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #666;
+}
+
+::selection {
+  background-color: #00ffea;
+  color: #030303;
+}

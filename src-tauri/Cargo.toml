@@ -1,0 +1,91 @@
+[package]
+name = "krypton"
+version = "0.1.0"
+description = "A Tauri App"
+authors = ["you"]
+edition = "2021"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "krypton_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-opener = "2"
+tauri-plugin-notification = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Async runtime
+tokio = { version = "1", features = ["full"] }
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+
+# Database
+sqlx = { version = "0.8", features = ["sqlite", "runtime-tokio-rustls", "chrono"] }
+
+# System and Monitoring
+sysinfo = "0.30"
+notify = "6.1"
+notify-debouncer-full = "0.3"
+
+# Packet capture (network monitor) — requires Npcap SDK on Windows
+pcap = { version = "1.1", optional = true }
+pnet_packet = { version = "0.34", optional = true }
+
+# Date/Time
+chrono = { version = "0.4", features = ["serde"] }
+
+# Authentication
+bcrypt = "0.15"
+jsonwebtoken = "9"
+uuid = { version = "1", features = ["v4", "serde"] }
+
+# ML / ONNX Runtime (optional — enable with `--features ml`)
+ort = { version = "2.0.0-rc.12", features = ["load-dynamic"], optional = true }
+ndarray = "0.16"
+
+# HTTP client (model download, cloud in Phase 3)
+reqwest = { version = "0.12", features = ["json", "rustls-tls"], default-features = false }
+
+# Error handling
+anyhow = "1.0"
+thiserror = "2"
+
+# Cryptography (SHA-256 for threat intel)
+sha2 = "0.10"
+
+# CSV export for compliance reporting
+csv = "1.3"
+
+# Advanced Heuristics
+lazy_static = "1.4"
+boreal = "0.8"
+
+# Phase 5: Enterprise Features
+nom = "7.1"
+serde_yaml = "0.9"
+
+# Async primitives (tokio already declared above with features = ["full"])
+
+[features]
+default = []
+ml = ["dep:ort"]
+pcap = ["dep:pcap", "dep:pnet_packet"]
+
+[dev-dependencies]
+criterion = "0.5"
+
+[[bench]]
+name = "engine_bench"
+harness = false

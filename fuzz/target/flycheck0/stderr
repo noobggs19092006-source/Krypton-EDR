@@ -1,0 +1,5 @@
+    Blocking waiting for file lock on package cache
+    Updating crates.io index
+error: no matching package named `krypton_lib` found
+location searched: A:\Krypton\src-tauri
+required by package `krypton-fuzz v0.1.0 (A:\Krypton\fuzz)`

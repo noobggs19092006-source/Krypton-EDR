@@ -1,0 +1,76 @@
+name: Krypton CI/CD
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  lint-and-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+        working-directory: ./src-tauri
+
+      - name: Lint with Clippy
+        run: cargo clippy --all-targets --all-features -- -D warnings
+        working-directory: ./src-tauri
+
+      - name: Run Tests
+        run: cargo test --all-features
+        working-directory: ./src-tauri
+
+  security-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+      
+      - name: Install cargo-audit
+        run: cargo install cargo-audit --locked
+      
+      - name: Run cargo-audit
+        run: cargo audit --deny warnings
+      
+      - name: npm audit
+        run: npm audit --audit-level=moderate
+        continue-on-error: true # npm audit may fail on transitive deps; warn only
+
+  build-release:
+    needs: [lint-and-test, security-scan]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Install Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Install Frontend Dependencies
+        run: npm install
+
+      - name: Build Tauri App
+        run: npm run tauri build
+        
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: Krypton-Windows
+          path: src-tauri/target/release/bundle/msi/*.msi

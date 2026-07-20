@@ -1,0 +1,16 @@
+[package]
+name = "krypton-fuzz"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+libfuzzer-sys = "0.4"
+krypton_lib = { path = "../src-tauri" }
+
+[[bin]]
+name = "fuzz_engine"
+path = "fuzz_targets/fuzz_engine.rs"
+
+[[bin]]
+name = "fuzz_yara"
+path = "fuzz_targets/fuzz_yara.rs"
